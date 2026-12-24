@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VortexStore | Sponsored Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080d;
+      --bg-elev: #0f121d;
+      --card: rgba(17, 21, 36, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6ff;
+      --muted: #9aa5c4;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --cyan: #22d3ee;
+      --success: #22c55e;
+      --glow-blue: rgba(59, 130, 246, 0.28);
+      --glow-red: rgba(239, 68, 68, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Vazirmatn", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(239, 68, 68, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(34, 211, 238, 0.09), transparent 50%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* Subtle animated grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+      z-index: -1;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(8, 10, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      background: linear-gradient(135deg, var(--blue), var(--red));
+      box-shadow: 0 0 24px var(--glow-blue);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-title span {
+      background: linear-gradient(90deg, #60a5fa, #f87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #1d4ed8);
+      box-shadow: 0 8px 24px var(--glow-blue);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--red), #b91c1c);
+      box-shadow: 0 8px 24px var(--glow-red);
+    }
+
+    .btn-admin {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    .btn-admin.active-session {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 34px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #bfdbfe;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #60a5fa, #22d3ee, #f87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.03rem;
+      line-height: 1.8;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 20px;
+      min-width: 155px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      margin: 26px 0 10px;
+      background: linear-gradient(180deg, rgba(18, 25, 45, 0.94), rgba(11, 14, 25, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .admin-panel.open {
+      display: block;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 7, 13, 0.72);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .panel-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Controls / Filters */
+    .section-toolbar {
+      margin: 34px 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .chip.active, .chip:hover {
+      color: #fff;
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* Grid */
+    .sponsors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding-bottom: 70px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--red));
+      opacity: 0.8;
+    }
+
+    .card.featured {
+      border-color: rgba(248, 113, 113, 0.45);
+      box-shadow: 0 14px 40px rgba(239, 68, 68, 0.12);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(96, 165, 250, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-meta h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .badge.vip {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.38);
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .admin-card-controls {
+      display: none;
+      gap: 6px;
+    }
+
+    body.is-admin .admin-card-controls {
+      display: flex;
+    }
+
+    /* Empty state */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--card);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 4, 9, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      background: #0e1322;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      color: #fca5a5;
+      font-size: 0.86rem;
+      min-height: 20px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 200;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: #11182c;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <div class="brand-mark">V</div>
+        <div class="brand-title">Vortex<span>Store</span></div>
+      </a>
+
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="#sponsors">سپۆنسەرەکان</a>
+        <button id="adminToggleBtn" class="btn btn-sm btn-admin" type="button" onclick="handleAdminButton()">
+          🛡️ Admin
+        </button>
+        <button id="logoutBtn" class="btn btn-sm btn-danger" type="button" style="display:none;" onclick="logoutAdmin()">
+          دەرچوون
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero container">
+    <div class="pill"><span class="dot"></span> پلاتفۆرمی فەرمی سپۆنسەرەکانی VortexStore</div>
+    <h1>سپۆنسەرە فەرمی و <span class="grad">متمانەپێکراوەکانی</span> VortexStore</h1>
+    <p>
+      لێرەدا هەموو سپۆنسەرە بڵاوکراوەکانی VortexStore بە شێوازێکی ڕێکخراو و خێرا پیشان دەدرێن.
+      بەڕێوەبەران دەتوانن لە ڕێگەی بەشی Admin سپۆنسەری نوێ زیاد بکەن، دەستکاری بکەن یان بسڕنەوە.
+    </p>
+    <div class="stats-bar">
+      <div class="stat">
+        <strong id="totalCount">0</strong>
+        <span>کۆی سپۆنسەرەکان</span>
+      </div>
+      <div class="stat">
+        <strong id="vipCount">0</strong>
+        <span>سپۆنسەری VIP</span>
+      </div>
+      <div class="stat">
+        <strong id="statusText">Public</strong>
+        <span>دۆخی بینین</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Admin Control Panel -->
+    <section id="adminPanel" class="admin-panel" aria-label="Admin Panel">
+      <div class="panel-head">
+        <div>
+          <h2>⚡ پانێڵی بڵاوکردنەوەی سپۆنسەر (Admin)</h2>
+          <p style="color:var(--muted); font-size:0.88rem;">هەر سپۆنسەرێک بڵاو بکەیتەوە ڕاستەوخۆ لە پەڕەکەدا بۆ هەموو کەس دەردەکەوێت.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="exportJSON()">⬇️ Export JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆️ Import JSON
+            <input type="file" accept="application/json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <form id="sponsorForm" onsubmit="saveSponsor(event)">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="spName">ناوی سپۆنسەر *</label>
+            <input id="spName" type="text" placeholder="بۆ نموونە: Vortex Cloud" required />
+          </div>
+
+          <div class="field">
+            <label for="spCategory">جۆر / پۆل *</label>
+            <select id="spCategory" required>
+              <option value="VIP">VIP Partner</option>
+              <option value="Hosting">Hosting & Cloud</option>
+              <option value="Gaming">Gaming & Bots</option>
+              <option value="Design">Design & Media</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="spUrl">لینکی سپۆنسەر (URL) *</label>
+            <input id="spUrl" type="url" placeholder="https://example.com" required />
+          </div>
+
+          <div class="field">
+            <label for="spLogoUrl">لینکی لۆگۆ (ئارەزوومەندانە)</label>
+            <input id="spLogoUrl" type="url" placeholder="https://.../logo.png" />
+          </div>
+
+          <div class="field">
+            <label for="spLogoFile">یان هەڵبژاردنی وێنە لە ئامێرەکەت</label>
+            <input id="spLogoFile" type="file" accept="image/*" onchange="handleLogoFile(event)" />
+          </div>
+
+          <div class="field">
+            <label for="spBadge">تاگی کورت (ئارەزوومەندانە)</label>
+            <input id="spBadge" type="text" placeholder="بۆ نموونە: 20% OFF" />
+          </div>
+
+          <div class="field full">
+            <label for="spDesc">وەسفی سپۆنسەر *</label>
+            <textarea id="spDesc" placeholder="کورتەیەک لەسەر ئەم سپۆنسەرە و خزمەتگوزارییەکانی بنووسە..." required></textarea>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="submitSponsorBtn" class="btn btn-primary" type="submit">🚀 بڵاوکردنەوەی سپۆنسەر</button>
+          <button class="btn" type="button" onclick="resetSponsorForm()">پاککردنەوە</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sponsors Toolbar -->
+    <div id="sponsors" class="section-toolbar">
+      <div class="section-title">
+        <h2>لیستی سپۆنسەرەکان</h2>
+        <p>کلیک لە سەر هەر سپۆنسەرێک بکە بۆ سەردانکردنی لینکەکەی.</p>
+      </div>
+
+      <div class="toolbar-right">
+        <input id="searchInput" class="search-box" type="search" placeholder="گەڕان بەدوای سپۆنسەر..." oninput="renderSponsors()" />
+        <div class="filters" id="filterChips">
+          <button class="chip active" data-cat="ALL" onclick="setCategory('ALL', this)">هەمووی</button>
+          <button class="chip" data-cat="VIP" onclick="setCategory('VIP', this)">VIP</button>
+          <button class="chip" data-cat="Hosting" onclick="setCategory('Hosting', this)">Hosting</button>
+          <button class="chip" data-cat="Gaming" onclick="setCategory('Gaming', this)">Gaming</button>
+          <button class="chip" data-cat="Design" onclick="setCategory('Design', this)">Design</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sponsors Grid -->
+    <section id="sponsorsGrid" class="sponsors-grid" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> VortexStore — All Rights Reserved.
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">🔐 چوونە ژوورەوەی Admin</h3>
+        <button class="close-x" type="button" onclick="closeAdminModal()">✕</button>
+      </div>
+
+      <form onsubmit="loginAdmin(event)">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="adminUser">ناوی بەکارهێنەر</label>
+          <input id="adminUser" type="text" autocomplete="username" placeholder="Admin" required />
+        </div>
+
+        <div class="field">
+          <label for="adminPass">پاسۆرد</label>
+          <input id="adminPass" type="password" autocomplete="current-password" placeholder="••••••••••••" required />
+        </div>
+
+        <div id="loginError" class="error-msg"></div>
+
+        <div style="margin-top:14px; display:flex; gap:10px;">
+          <button class="btn btn-accent" style="flex:1; justify-content:center;" type="submit">چوونە ژوورەوە</button>
+          <button class="btn" type="button" onclick="closeAdminModal()">هەڵوەشاندنەوە</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "vortexstore_sponsors_v1";
+    const ADMIN_SESSION_KEY = "vortexstore_admin_session_v1";
+
+    const DEFAULT_SPONSORS = [
+      {
+        id: "sp-1",
+        name: "Vortex Node",
+        category: "VIP",
+        url: "https://example.com",
+        logo: "",
+        badge: "Official Partner",
+        desc: "سێرڤەری خێرا و جێگیر بۆ بۆتەکانی دیسکۆرد و پڕۆژەکانی وێب بە پاراستنی DDoS."
+      },
+      {
+        id: "sp-2",
+        name: "Neon Edge CDN",
+        category: "Hosting",
+        url: "https://example.com",
+        logo: "",
+        badge: "99.99% Uptime",
+        desc: "دابەشکردنی ناوەڕۆک بە کەمترین Latency لە ڕۆژهەڵاتی ناوەڕاست و ئەوروپا."
+      }
+    ];
+
+    let sponsors = loadSponsors();
+    let activeCategory = "ALL";
+    let uploadedLogoDataUrl = "";
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function loadSponsors() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SPONSORS));
+          return [...DEFAULT_SPONSORS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_SPONSORS];
+      } catch {
+        return [...DEFAULT_SPONSORS];
+      }
+    }
+
+    function saveSponsors() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sponsors));
+    }
+
+    function isAdminLoggedIn() {
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+    }
+
+    function syncAdminUI() {
+      const logged = isAdminLoggedIn();
+      document.body.classList.toggle("is-admin", logged);
+      document.getElementById("adminPanel").classList.toggle("open", logged);
+      document.getElementById("logoutBtn").style.display = logged ? "inline-flex" : "none";
+
+      const btn = document.getElementById("adminToggleBtn");
+      btn.classList.toggle("active-session", logged);
+      btn.textContent = logged ? "✅ Admin Panel" : "🛡️ Admin";
+      document.getElementById("statusText").textContent = logged ? "Admin Mode" : "Public";
+    }
+
+    function handleAdminButton() {
+      if (isAdminLoggedIn()) {
+        const panel = document.getElementById("adminPanel");
+        panel.classList.toggle("open");
+        if (panel.classList.contains("open")) {
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } else {
+        openAdminModal();
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("adminUser").value = "";
+      document.getElementById("adminPass").value = "";
+      document.getElementById("adminModal").classList.add("open");
+      setTimeout(() => document.getElementById("adminUser").focus(), 50);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function loginAdmin(e) {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value;
+
+      if (user === "Admin" && pass === "Admin12345Admin12345") {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+        closeAdminModal();
+        syncAdminUI();
+        showToast("بەخێربێیتەوە Admin! دەتوانیت سپۆنسەر بڵاو بکەیتەوە.");
+      } else {
+        document.getElementById("loginError").textContent = "ناوی بەکارهێنەر یان پاسۆرد هەڵەیە!";
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      resetSponsorForm();
+      syncAdminUI();
+      showToast("لە ئەکاونتی Admin دەرچوویت.");
+    }
+
+    function handleLogoFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) {
+        showToast("تکایە وێنەیەک هەڵبژێرە کە لە 900KB کەمتر بێت.");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedLogoDataUrl = String(reader.result || "");
+        document.getElementById("spLogoUrl").value = "";
+        showToast("لۆگۆکە ئامادەیە بۆ بڵاوکردنەوە.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSponsor(e) {
+      e.preventDefault();
+      if (!isAdminLoggedIn()) {
+        openAdminModal();
+        return;
+      }
+
+      const editId = document.getElementById("editId").value;
+      const name = document.getElementById("spName").value.trim();
+      const category = document.getElementById("spCategory").value;
+      const url = document.getElementById("spUrl").value.trim();
+      const logoUrl = document.getElementById("spLogoUrl").value.trim();
+      const badge = document.getElementById("spBadge").value.trim();
+      const desc = document.getElementById("spDesc").value.trim();
+      const logo = uploadedLogoDataUrl || logoUrl || "";
+
+      if (editId) {
+        sponsors = sponsors.map((item) =>
+          item.id === editId
+            ? { ...item, name, category, url, logo: logo || item.logo, badge, desc }
+            : item
+        );
+        showToast("سپۆنسەرەکە نوێکرایەوە!");
+      } else {
+        sponsors.unshift({
+          id: "sp-" + Date.now(),
+          name,
+          category,
+          url,
+          logo,
+          badge,
+          desc
+        });
+        showToast("سپۆنسەرەکە بە سەرکەوتوویی بڵاوکرایەوە!");
+      }
+
+      saveSponsors();
+      resetSponsorForm();
+      renderSponsors();
+    }
+
+    function editSponsor(id) {
+      const sp = sponsors.find((item) => item.id === id);
+      if (!sp) return;
+
+      document.getElementById("adminPanel").classList.add("open");
+      document.getElementById("editId").value = sp.id;
+      document.getElementById("spName").value = sp.name;
+      document.getElementById("spCategory").value = sp.category;
+      document.getElementById("spUrl").value = sp.url;
+      document.getElementById("spLogoUrl").value = sp.logo.startsWith("data:") ? "" : sp.logo;
+      document.getElementById("spBadge").value = sp.badge || "";
+      document.getElementById("spDesc").value = sp.desc;
+      uploadedLogoDataUrl = sp.logo.startsWith("data:") ? sp.logo : "";
+
+      document.getElementById("submitSponsorBtn").textContent = "💾 پاشەکەوتکردنی گۆڕانکاری";
+      document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function deleteSponsor(id) {
+      if (!isAdminLoggedIn()) return;
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەم سپۆنسەرە؟")) return;
+      sponsors = sponsors.filter((item) => item.id !== id);
+      saveSponsors();
+      renderSponsors();
+      showToast("سپۆنسەرەکە سڕایەوە.");
+    }
+
+    function resetSponsorForm() {
+      document.getElementById("sponsorForm").reset();
+      document.getElementById("editId").value = "";
+      uploadedLogoDataUrl = "";
+      document.getElementById("submitSponsorBtn").textContent = "🚀 بڵاوکردنەوەی سپۆنسەر";
+    }
+
+    function setCategory(cat, el) {
+      activeCategory = cat;
+      document.querySelectorAll("#filterChips .chip").forEach((c) => c.classList.remove("active"));
+      el.classList.add("active");
+      renderSponsors();
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function safeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function renderSponsors() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("sponsorsGrid");
+
+      document.getElementById("totalCount").textContent = sponsors.length;
+      document.getElementById("vipCount").textContent = sponsors.filter((s) => s.category === "VIP").length;
+
+      const filtered = sponsors.filter((sp) => {
+        const matchesCat = activeCategory === "ALL" || sp.category === activeCategory;
+        const matchesQuery =
+          !q ||
+          sp.name.toLowerCase().includes(q) ||
+          sp.desc.toLowerCase().includes(q) ||
+          sp.category.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">هیچ سپۆنسەرێک نەدۆزرایەوە لەم پۆلەدا.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((sp) => {
+          const initial = escapeHTML(sp.name.trim().charAt(0).toUpperCase() || "V");
+          const logoHtml = sp.logo
+            ? `<img src="${escapeHTML(sp.logo)}" alt="${escapeHTML(sp.name)}" />`
+            : initial;
+          const isVip = sp.category === "VIP";
+
+          return `
+            <article class="card ${isVip ? "featured" : ""}">
+              <div class="card-top">
+                <div class="logo-box">${logoHtml}</div>
+                <div class="card-meta">
+                  <h3>${escapeHTML(sp.name)}</h3>
+                  <div class="badges">
+                    <span class="badge ${isVip ? "vip" : ""}">${escapeHTML(sp.category)}</span>
+                    ${sp.badge ? `<span class="badge">${escapeHTML(sp.badge)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <p class="card-desc">${escapeHTML(sp.desc)}</p>
+              <div class="card-foot">
+                <a class="btn btn-sm btn-primary" href="${escapeHTML(safeUrl(sp.url))}" target="_blank" rel="noopener noreferrer">
+                  سەردانیکردن ↗
+                </a>
+                <div class="admin-card-controls">
+                  <button class="btn btn-sm" type="button" onclick="editSponsor('${escapeHTML(sp.id)}')">دەستکاری</button>
+                  <button class="btn btn-sm btn-danger" type="button" onclick="deleteSponsor('${escapeHTML(sp.id)}')">سڕینەوە</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(sponsors, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vortexstore-sponsors.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("فایلی JSON دابەزێندرا.");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "[]"));
+          if (!Array.isArray(parsed)) throw new Error("Invalid format");
+          sponsors = parsed;
+          saveSponsors();
+          renderSponsors();
+          showToast("سپۆنسەرەکان بە سەرکەوتوویی هاوردە کران!");
+        } catch {
+          showToast("فایلی JSON هەڵەیە!");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    document.getElementById("adminModal").addEventListener("click", (e) => {
+      if (e.target.id === "adminModal") closeAdminModal();
+    });
+
+    syncAdminUI();
+    renderSponsors();
+  </script>
+</body>
+</html>
