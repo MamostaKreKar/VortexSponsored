@@ -1,391 +1,392 @@
-const STORAGE_KEY = "vortexstore_sponsors_v1";
-const ADMIN_SESSION_KEY = "vortexstore_admin_session_v1";
+const DB_KEY = "spon_bazar_db_v2";
+const SESSION_KEY = "spon_bazar_user_session_v2";
+const THEME_KEY = "spon_bazar_theme";
+const LANG_KEY = "spon_bazar_lang";
 
-const DEFAULT_SPONSORS = [
-  {
-    id: "sp-1",
-    name: "Vortex Node",
-    category: "VIP",
-    url: "https://example.com",
-    logo: "",
-    badge: "Official Partner",
-    desc: "سێرڤەری خێرا و جێگیر بۆ بۆتەکانی دیسکۆرد و پڕۆژەکانی وێب بە پاراستنی DDoS."
+// Admin credentials kept in code only (never shown in UI)
+const ADMIN_USER = "AdminDiary";
+const ADMIN_PASS = "AdminDiary123456789";
+
+// Full 5-Language Dictionary (Sorani, Badini, Arabic, English, German)
+const I18N = {
+  ku_so: {
+    dir: "rtl",
+    authSubtitle: "بەخێربێیت! بۆ بەکارهێنانی سایتەکە ئەکاونت دروست بکە یان بچۆ ژوورەوە.",
+    signupTab: "دروستکردنی ئەکاونت",
+    loginTab: "چوونەژوورەوە",
+    usernameLabel: "ناوی بەکارهێنەر",
+    emailLabel: "ئیمەیڵ",
+    phoneLabel: "ژمارەی تەلەفۆن",
+    passwordLabel: "وشەی نهێنی",
+    sendOtpBtn: "ناردنی کۆدی ئیمەیڵ",
+    otpSentTo: "کۆدی 6 ژمارەیی نێردرا بۆ:",
+    otpLabel: "کۆدەکە لێرە بنووسە",
+    verifyOtpBtn: "پشتڕاستکردنەوە و چوونەژوورەوە",
+    backBtn: "گەڕانەوە",
+    loginIdLabel: "ئیمەیڵ یان ناوی بەکارهێنەر",
+    loginBtn: "چوونەژوورەوە",
+    adminBtn: "Admin",
+    welcomeUser: "بەخێربێیت،",
+    welcomeDesc: "لە بەشی Sponsored ڕیکلامە فەرمییەکان ببینە و لە Bazar کاڵاکانت بکڕە و بفرۆشە.",
+    guideBtn: "ڕوونکردنەوە",
+    sponsoredTab: "✨ Sponsored",
+    bazarTab: "🛒 Bazar",
+    sponsoredTitle: "سپۆنسەرە فەرمییەکان",
+    adminOnlyBadge: "تەنها ئەدمین بڵاویان دەکاتەوە",
+    bazarTitle: "بازاڕی کڕین و فرۆشتن",
+    addItemBtn: "+ دانانی کاڵا",
+    searchPh: "گەڕان بۆ کاڵا لە بازاڕ...",
+    settingsTitle: "⚙️ ڕێکخستنەکان (Settings)",
+    themeLabel: "شێوازی ڕوکار (ڕەش / سپی)",
+    darkTheme: "🌙 ڕەش (Dark)",
+    lightTheme: "☀️ سپی (Light)",
+    langLabel: "زمان (Language)",
+    saveCloseBtn: "پاشەکەوتکردن و داخستن",
+    guideModalTitle: "بەخێربێیت بۆ SponBazar! 🎉",
+    guideItem1: "Sponsored: هەر کاتێک ئەدمین سپۆنسەرێکی نوێ دادەنێت، ئاگادارکردنەوەت بۆ دێت.",
+    guideItem2: "Bazar: دەتوانیت کاڵاکانت دابنێیت بۆ فرۆشتن.",
+    guideItem3: "ئەکاونت: ئەگەر لە سایتەکە بچیتە دەرەوە، ئەکاونتەکەت دەمێنێتەوە.",
+    gotItBtn: "تێگەیشتم",
+    notifTitle: "🔔 ئاگادارکردنەوەکان",
+    addBazarTitle: "دانانی کاڵای نوێ",
+    bzTitlePh: "ناوی کاڵا",
+    bzPricePh: "نرخ",
+    bzCatPh: "جۆر (مۆبایل، ئۆتۆمبێل...)",
+    bzLocPh: "ناونیشان / شار",
+    imgUrlPh: "لینکی وێنە (ئارەزوومەندانە)",
+    descPh: "وردەکاری...",
+    publishBtn: "بڵاوکردنەوە",
+    adminPanelTitle: "🛡️ بەشی ئەدمین",
+    adminUserPh: "ناوی ئەدمین",
+    adminPassPh: "وشەی نهێنی ئەدمین",
+    adminLoginBtn: "چوونەژوورەوەی ئەدمین",
+    adminLoggedInMsg: "✅ چوویتە ژوورەوە وەک ئەدمین",
+    spCompanyPh: "ناوی کۆمپانیا / پەیج",
+    spNamePh: "ناوی سپۆنسەر",
+    spProductPh: "ناوی کاڵا",
+    spPricePh: "نرخ یان ئۆفەر (ئارەزوومەندانە)",
+    publishSponsorBtn: "بڵاوکردنەوەی سپۆنسەر",
+    emptySponsored: "هێشتا هیچ سپۆنسەرێک بڵاونەکراوەتەوە.",
+    emptyBazar: "هیچ کاڵایەک لە بازاڕدا نییە."
   },
-  {
-    id: "sp-2",
-    name: "Neon Edge CDN",
-    category: "Hosting",
-    url: "https://example.com",
-    logo: "",
-    badge: "99.99% Uptime",
-    desc: "دابەشکردنی ناوەڕۆک بە کەمترین Latency لە ڕۆژهەڵاتی ناوەڕاست و ئەوروپا."
+  ku_ba: {
+    dir: "rtl",
+    authSubtitle: "ب خێر هاتی! بۆ بکارئینانا سایتێ ئەکاونتەکێ چێکە یان بچە ژۆر.",
+    signupTab: "چێکرنا ئەکاونتی",
+    loginTab: "چوونا ژۆر",
+    usernameLabel: "ناڤێ بکارئینەری",
+    emailLabel: "ئیمەیڵ",
+    phoneLabel: "ژمارا تەلەفۆنێ",
+    passwordLabel: "پەیڤا نهێنی",
+    sendOtpBtn: "هنارتنا کۆدێ ئیمەیڵی",
+    otpSentTo: "کۆدێ 6 ژمارەیی هاتە هنارتن بۆ:",
+    otpLabel: "کۆدی ل ڤێرە بنڤیسە",
+    verifyOtpBtn: "پشتڕاستکرن و چوونا ژۆر",
+    backBtn: "زڤڕین",
+    loginIdLabel: "ئیمەیڵ یان ناڤێ بکارئینەری",
+    loginBtn: "چوونا ژۆر",
+    adminBtn: "Admin",
+    welcomeUser: "ب خێر هاتی،",
+    welcomeDesc: "د بەشێ Sponsored دا ڕێکلامێن فەرمی ببینە و د Bazar دا کەلوپەلان بکڕە و بفرۆشە.",
+    guideBtn: "ڕۆهنکرن",
+    sponsoredTab: "✨ Sponsored",
+    bazarTab: "🛒 Bazar",
+    sponsoredTitle: "سپۆنسەرێن فەرمی",
+    adminOnlyBadge: "بتنێ ئەدمین بەڵاڤ دکەت",
+    bazarTitle: "بازارێ کڕین و فرۆتنێ",
+    addItemBtn: "+ دانانا کەلوپەلی",
+    searchPh: "لێگەڕیان د بازاریدا...",
+    settingsTitle: "⚙️ ڕێکخستن (Settings)",
+    themeLabel: "ڕەنگێ سایتێ (ڕەش / سپی)",
+    darkTheme: "🌙 ڕەش (Dark)",
+    lightTheme: "☀️ سپی (Light)",
+    langLabel: "زمان (Language)",
+    saveCloseBtn: "پاشکەفتکرن و گرتن",
+    guideModalTitle: "ب خێر هاتی بۆ SponBazar! 🎉",
+    guideItem1: "Sponsored: هەر دەمێ ئەدمین سپۆنسەرەکا نوی دانیت دێ ئاگەهداری بۆ تە هێت.",
+    guideItem2: "Bazar: دشێی کەلوپەلێن خۆ دانێی بۆ فرۆتنێ.",
+    guideItem3: "ئەکاونت: ئەگەر ژ سایتێ دەربکەڤی ژی ئەکاونتێ تە دمینیت.",
+    gotItBtn: "تێگەهشتم",
+    notifTitle: "🔔 ئاگەهداری",
+    addBazarTitle: "دانانا کەلوپەلێ نوی",
+    bzTitlePh: "ناڤێ کەلوپەلی",
+    bzPricePh: "بها",
+    bzCatPh: "جۆر (مۆبایل، ترۆمبێل...)",
+    bzLocPh: "ناڤونیشان / باژێڕ",
+    imgUrlPh: "لینکێ وێنەی (ئارەزوومەندانە)",
+    descPh: "هویری...",
+    publishBtn: "بەڵاڤکرن",
+    adminPanelTitle: "🛡️ بەشێ ئەدمینی",
+    adminUserPh: "ناڤێ ئەدمینی",
+    adminPassPh: "پەیڤا نهێنی یا ئەدمینی",
+    adminLoginBtn: "چوونا ژۆر یا ئەدمینی",
+    adminLoggedInMsg: "✅ تو چوویە ژۆر وەک ئەدمین",
+    spCompanyPh: "ناڤێ کۆمپانیا / پەیجی",
+    spNamePh: "ناڤێ سپۆنسەری",
+    spProductPh: "ناڤێ کەلوپەلی",
+    spPricePh: "بها یان ئۆفەر",
+    publishSponsorBtn: "بەڵاڤکرنا سپۆنسەرێ",
+    emptySponsored: "هێشتا چ سپۆنسەر نەهاتینە بەڵاڤکرن.",
+    emptyBazar: "چ کەلوپەل د بازاریدا نینن."
+  },
+  ar: {
+    dir: "rtl",
+    authSubtitle: "مرحباً! قم بإنشاء حساب أو تسجيل الدخول لاستخدام الموقع.",
+    signupTab: "إنشاء حساب",
+    loginTab: "تسجيل الدخول",
+    usernameLabel: "اسم المستخدم",
+    emailLabel: "البريد الإلكتروني",
+    phoneLabel: "رقم الهاتف",
+    passwordLabel: "كلمة المرور",
+    sendOtpBtn: "إرسال رمز التحقق",
+    otpSentTo: "تم إرسال الرمز إلى:",
+    otpLabel: "أدخل الرمز هنا",
+    verifyOtpBtn: "تأكيد والدخول",
+    backBtn: "رجوع",
+    loginIdLabel: "البريد الإلكتروني أو اسم المستخدم",
+    loginBtn: "دخول",
+    adminBtn: "Admin",
+    welcomeUser: "مرحباً،",
+    welcomeDesc: "شاهد الإعلانات الرسمية في Sponsored واشترِ وبِع في Bazar.",
+    guideBtn: "شرح",
+    sponsoredTab: "✨ Sponsored",
+    bazarTab: "🛒 Bazar",
+    sponsoredTitle: "الإعلانات الممولة الرسمية",
+    adminOnlyBadge: "ينشرها الأدمن فقط",
+    bazarTitle: "سوق البيع والشراء",
+    addItemBtn: "+ إضافة منتج",
+    searchPh: "ابحث في السوق...",
+    settingsTitle: "⚙️ الإعدادات (Settings)",
+    themeLabel: "المظهر (داكن / فاتح)",
+    darkTheme: "🌙 داكن (Dark)",
+    lightTheme: "☀️ فاتح (Light)",
+    langLabel: "اللغة (Language)",
+    saveCloseBtn: "حفظ وإغلاق",
+    guideModalTitle: "مرحباً بك في SponBazar! 🎉",
+    guideItem1: "Sponsored: يصلك إشعار فوراً عند نشر أي إعلان جديد.",
+    guideItem2: "Bazar: يمكنك عرض منتجاتك للبيع بسهولة.",
+    guideItem3: "الحساب: يبقى حسابك مسجلاً حتى بعد مغادرة الموقع.",
+    gotItBtn: "فهمت",
+    notifTitle: "🔔 الإشعارات",
+    addBazarTitle: "إضافة منتج جديد",
+    bzTitlePh: "اسم المنتج",
+    bzPricePh: "السعر",
+    bzCatPh: "الفئة",
+    bzLocPh: "العنوان / المدينة",
+    imgUrlPh: "رابط الصورة (اختياري)",
+    descPh: "التفاصيل...",
+    publishBtn: "نشر",
+    adminPanelTitle: "🛡️ لوحة الأدمن",
+    adminUserPh: "اسم الأدمن",
+    adminPassPh: "كلمة مرور الأدمن",
+    adminLoginBtn: "دخول الأدمن",
+    adminLoggedInMsg: "✅ تم الدخول كأدمن",
+    spCompanyPh: "اسم الشركة",
+    spNamePh: "اسم المعلن",
+    spProductPh: "اسم المنتج",
+    spPricePh: "السعر أو العرض",
+    publishSponsorBtn: "نشر الإعلان الممول",
+    emptySponsored: "لا توجد إعلانات ممولة حالياً.",
+    emptyBazar: "لا توجد منتجات في السوق حالياً."
+  },
+  en: {
+    dir: "ltr",
+    authSubtitle: "Welcome! Create an account or log in to continue.",
+    signupTab: "Sign Up",
+    loginTab: "Login",
+    usernameLabel: "Username",
+    emailLabel: "Email",
+    phoneLabel: "Phone Number",
+    passwordLabel: "Password",
+    sendOtpBtn: "Send Email Code",
+    otpSentTo: "6-digit code sent to:",
+    otpLabel: "Enter code here",
+    verifyOtpBtn: "Verify & Enter",
+    backBtn: "Back",
+    loginIdLabel: "Email or Username",
+    loginBtn: "Login",
+    adminBtn: "Admin",
+    welcomeUser: "Welcome,",
+    welcomeDesc: "Browse official ads in Sponsored and buy/sell in Bazar.",
+    guideBtn: "Guide",
+    sponsoredTab: "✨ Sponsored",
+    bazarTab: "🛒 Bazar",
+    sponsoredTitle: "Official Sponsored Ads",
+    adminOnlyBadge: "Admin posts only",
+    bazarTitle: "Buy & Sell Market",
+    addItemBtn: "+ Post Item",
+    searchPh: "Search items in market...",
+    settingsTitle: "⚙️ Settings",
+    themeLabel: "Appearance (Dark / Light)",
+    darkTheme: "🌙 Dark",
+    lightTheme: "☀️ Light",
+    langLabel: "Language",
+    saveCloseBtn: "Save & Close",
+    guideModalTitle: "Welcome to SponBazar! 🎉",
+    guideItem1: "Sponsored: Get instant notifications when Admin posts a new sponsor.",
+    guideItem2: "Bazar: List your items for sale with price and phone.",
+    guideItem3: "Account: You stay logged in even after leaving the site.",
+    gotItBtn: "Got it",
+    notifTitle: "🔔 Notifications",
+    addBazarTitle: "Post New Item",
+    bzTitlePh: "Item name",
+    bzPricePh: "Price",
+    bzCatPh: "Category",
+    bzLocPh: "Location / City",
+    imgUrlPh: "Image URL (optional)",
+    descPh: "Details...",
+    publishBtn: "Publish",
+    adminPanelTitle: "🛡️ Admin Panel",
+    adminUserPh: "Admin username",
+    adminPassPh: "Admin password",
+    adminLoginBtn: "Admin Login",
+    adminLoggedInMsg: "✅ Logged in as Admin",
+    spCompanyPh: "Company name",
+    spNamePh: "Sponsor name",
+    spProductPh: "Product name",
+    spPricePh: "Price / Offer (optional)",
+    publishSponsorBtn: "Publish Sponsor",
+    emptySponsored: "No sponsored posts yet.",
+    emptyBazar: "No items in the market yet."
+  },
+  de: {
+    dir: "ltr",
+    authSubtitle: "Willkommen! Erstelle ein Konto oder melde dich an.",
+    signupTab: "Registrieren",
+    loginTab: "Anmelden",
+    usernameLabel: "Benutzername",
+    emailLabel: "E-Mail",
+    phoneLabel: "Telefonnummer",
+    passwordLabel: "Passwort",
+    sendOtpBtn: "E-Mail-Code senden",
+    otpSentTo: "6-stelliger Code gesendet an:",
+    otpLabel: "Code eingeben",
+    verifyOtpBtn: "Bestätigen & Starten",
+    backBtn: "Zurück",
+    loginIdLabel: "E-Mail oder Benutzername",
+    loginBtn: "Anmelden",
+    adminBtn: "Admin",
+    welcomeUser: "Willkommen,",
+    welcomeDesc: "Entdecke offizielle Anzeigen in Sponsored und handle in Bazar.",
+    guideBtn: "Anleitung",
+    sponsoredTab: "✨ Sponsored",
+    bazarTab: "🛒 Bazar",
+    sponsoredTitle: "Offizielle Sponsoren",
+    adminOnlyBadge: "Nur vom Admin",
+    bazarTitle: "Marktplatz (Kaufen & Verkaufen)",
+    addItemBtn: "+ Artikel einstellen",
+    searchPh: "Im Marktplatz suchen...",
+    settingsTitle: "⚙️ Einstellungen",
+    themeLabel: "Design (Dunkel / Hell)",
+    darkTheme: "🌙 Dunkel",
+    lightTheme: "☀️ Hell",
+    langLabel: "Sprache",
+    saveCloseBtn: "Speichern & Schließen",
+    guideModalTitle: "Willkommen bei SponBazar! 🎉",
+    guideItem1: "Sponsored: Erhalte Benachrichtigungen bei neuen Sponsoren.",
+    guideItem2: "Bazar: Stelle deine Artikel mit Preis und Nummer ein.",
+    guideItem3: "Konto: Du bleibst dauerhaft angemeldet.",
+    gotItBtn: "Verstanden",
+    notifTitle: "🔔 Benachrichtigungen",
+    addBazarTitle: "Neuen Artikel erstellen",
+    bzTitlePh: "Artikelname",
+    bzPricePh: "Preis",
+    bzCatPh: "Kategorie",
+    bzLocPh: "Ort / Stadt",
+    imgUrlPh: "Bild-URL (optional)",
+    descPh: "Beschreibung...",
+    publishBtn: "Veröffentlichen",
+    adminPanelTitle: "🛡️ Admin-Bereich",
+    adminUserPh: "Admin-Benutzername",
+    adminPassPh: "Admin-Passwort",
+    adminLoginBtn: "Admin-Login",
+    adminLoggedInMsg: "✅ Als Admin angemeldet",
+    spCompanyPh: "Firmenname",
+    spNamePh: "Sponsor-Name",
+    spProductPh: "Produktname",
+    spPricePh: "Preis / Angebot (optional)",
+    publishSponsorBtn: "Sponsor veröffentlichen",
+    emptySponsored: "Noch keine Sponsoren vorhanden.",
+    emptyBazar: "Noch keine Artikel vorhanden."
   }
-];
+};
 
-let sponsors = loadSponsors();
-let activeCategory = "ALL";
-let uploadedLogoDataUrl = "";
-let toastTimer = null;
-
-// دانانی ساڵی ئێستا لە Footer
-const yearEl = document.getElementById("year");
-if (yearEl) {
-  yearEl.textContent = String(new Date().getFullYear());
+function getCurrentLang() {
+  return localStorage.getItem(LANG_KEY) || "ku_so";
 }
 
-function loadSponsors() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SPONSORS));
-      return [...DEFAULT_SPONSORS];
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [...DEFAULT_SPONSORS];
-  } catch {
-    return [...DEFAULT_SPONSORS];
-  }
+function t(key) {
+  const lang = getCurrentLang();
+  return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 }
 
-function saveSponsors() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(sponsors));
-}
+function applyLanguage(lang) {
+  if (!I18N[lang]) lang = "ku_so";
+  localStorage.setItem(LANG_KEY, lang);
+  document.documentElement.dir = I18N[lang].dir;
+  document.documentElement.lang = lang.startsWith("ku") ? "ku" : lang;
 
-function isAdminLoggedIn() {
-  return sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
-}
-
-function syncAdminUI() {
-  const logged = isAdminLoggedIn();
-  document.body.classList.toggle("is-admin", logged);
-
-  const adminPanel = document.getElementById("adminPanel");
-  const logoutBtn = document.getElementById("logoutBtn");
-  const toggleBtn = document.getElementById("adminToggleBtn");
-  const statusText = document.getElementById("statusText");
-
-  if (adminPanel) adminPanel.classList.toggle("open", logged);
-  if (logoutBtn) logoutBtn.style.display = logged ? "inline-flex" : "none";
-
-  if (toggleBtn) {
-    toggleBtn.classList.toggle("active-session", logged);
-    toggleBtn.textContent = logged ? "✅ Admin Panel" : "🛡️ Admin";
-  }
-
-  if (statusText) {
-    statusText.textContent = logged ? "Admin Mode" : "Public";
-  }
-}
-
-function handleAdminButton() {
-  if (isAdminLoggedIn()) {
-    const panel = document.getElementById("adminPanel");
-    if (!panel) return;
-    panel.classList.toggle("open");
-    if (panel.classList.contains("open")) {
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  } else {
-    openAdminModal();
-  }
-}
-
-function openAdminModal() {
-  const errorEl = document.getElementById("loginError");
-  const userEl = document.getElementById("adminUser");
-  const passEl = document.getElementById("adminPass");
-  const modal = document.getElementById("adminModal");
-
-  if (errorEl) errorEl.textContent = "";
-  if (userEl) userEl.value = "";
-  if (passEl) passEl.value = "";
-  if (modal) modal.classList.add("open");
-
-  setTimeout(() => userEl?.focus(), 50);
-}
-
-function closeAdminModal() {
-  const modal = document.getElementById("adminModal");
-  if (modal) modal.classList.remove("open");
-}
-
-function loginAdmin(e) {
-  e.preventDefault();
-  const user = document.getElementById("adminUser")?.value.trim() || "";
-  const pass = document.getElementById("adminPass")?.value || "";
-  const errorEl = document.getElementById("loginError");
-
-  if (user === "Admin" && pass === "Admin12345Admin12345") {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-    closeAdminModal();
-    syncAdminUI();
-    showToast("بەخێربێیتەوە Admin! دەتوانیت سپۆنسەر بڵاو بکەیتەوە.");
-  } else if (errorEl) {
-    errorEl.textContent = "ناوی بەکارهێنەر یان پاسۆرد هەڵەیە!";
-  }
-}
-
-function logoutAdmin() {
-  sessionStorage.removeItem(ADMIN_SESSION_KEY);
-  resetSponsorForm();
-  syncAdminUI();
-  showToast("لە ئەکاونتی Admin دەرچوویت.");
-}
-
-function handleLogoFile(event) {
-  const file = event.target?.files?.[0];
-  if (!file) return;
-
-  if (file.size > 900 * 1024) {
-    showToast("تکایە وێنەیەک هەڵبژێرە کە لە 900KB کەمتر بێت.");
-    event.target.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    uploadedLogoDataUrl = String(reader.result || "");
-    const logoUrlEl = document.getElementById("spLogoUrl");
-    if (logoUrlEl) logoUrlEl.value = "";
-    showToast("لۆگۆکە ئامادەیە بۆ بڵاوکردنەوە.");
-  };
-  reader.readAsDataURL(file);
-}
-
-function saveSponsor(e) {
-  e.preventDefault();
-  if (!isAdminLoggedIn()) {
-    openAdminModal();
-    return;
-  }
-
-  const editId = document.getElementById("editId")?.value || "";
-  const name = document.getElementById("spName")?.value.trim() || "";
-  const category = document.getElementById("spCategory")?.value || "VIP";
-  const url = document.getElementById("spUrl")?.value.trim() || "";
-  const logoUrl = document.getElementById("spLogoUrl")?.value.trim() || "";
-  const badge = document.getElementById("spBadge")?.value.trim() || "";
-  const desc = document.getElementById("spDesc")?.value.trim() || "";
-  const logo = uploadedLogoDataUrl || logoUrl || "";
-
-  if (!name || !url || !desc) {
-    showToast("تکایە خانە پێویستەکان پڕ بکەرەوە.");
-    return;
-  }
-
-  if (editId) {
-    sponsors = sponsors.map((item) =>
-      item.id === editId
-        ? { ...item, name, category, url, logo: logo || item.logo, badge, desc }
-        : item
-    );
-    showToast("سپۆنسەرەکە نوێکرایەوە!");
-  } else {
-    sponsors.unshift({
-      id: "sp-" + Date.now(),
-      name,
-      category,
-      url,
-      logo,
-      badge,
-      desc
-    });
-    showToast("سپۆنسەرەکە بە سەرکەوتوویی بڵاوکرایەوە!");
-  }
-
-  saveSponsors();
-  resetSponsorForm();
-  renderSponsors();
-}
-
-function editSponsor(id) {
-  if (!isAdminLoggedIn()) {
-    openAdminModal();
-    return;
-  }
-
-  const sp = sponsors.find((item) => item.id === id);
-  if (!sp) return;
-
-  const panel = document.getElementById("adminPanel");
-  if (panel) panel.classList.add("open");
-
-  document.getElementById("editId").value = sp.id;
-  document.getElementById("spName").value = sp.name;
-  document.getElementById("spCategory").value = sp.category;
-  document.getElementById("spUrl").value = sp.url;
-  document.getElementById("spLogoUrl").value = sp.logo.startsWith("data:") ? "" : sp.logo;
-  document.getElementById("spBadge").value = sp.badge || "";
-  document.getElementById("spDesc").value = sp.desc;
-  uploadedLogoDataUrl = sp.logo.startsWith("data:") ? sp.logo : "";
-
-  const submitBtn = document.getElementById("submitSponsorBtn");
-  if (submitBtn) submitBtn.textContent = "💾 پاشەکەوتکردنی گۆڕانکاری";
-
-  panel?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function deleteSponsor(id) {
-  if (!isAdminLoggedIn()) {
-    openAdminModal();
-    return;
-  }
-
-  if (!confirm("دڵنیایت لە سڕینەوەی ئەم سپۆنسەرە؟")) return;
-  sponsors = sponsors.filter((item) => item.id !== id);
-  saveSponsors();
-  renderSponsors();
-  showToast("سپۆنسەرەکە سڕایەوە.");
-}
-
-function resetSponsorForm() {
-  const form = document.getElementById("sponsorForm");
-  if (form) form.reset();
-
-  const editIdEl = document.getElementById("editId");
-  if (editIdEl) editIdEl.value = "";
-
-  uploadedLogoDataUrl = "";
-  const submitBtn = document.getElementById("submitSponsorBtn");
-  if (submitBtn) submitBtn.textContent = "🚀 بڵاوکردنەوەی سپۆنسەر";
-}
-
-function setCategory(cat, el) {
-  activeCategory = cat;
-  document.querySelectorAll("#filterChips .chip").forEach((c) => c.classList.remove("active"));
-  el?.classList.add("active");
-  renderSponsors();
-}
-
-function escapeHTML(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function safeUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "#";
-  } catch {
-    return "#";
-  }
-}
-
-function renderSponsors() {
-  const q = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
-  const grid = document.getElementById("sponsorsGrid");
-  if (!grid) return;
-
-  const totalEl = document.getElementById("totalCount");
-  const vipEl = document.getElementById("vipCount");
-  if (totalEl) totalEl.textContent = String(sponsors.length);
-  if (vipEl) vipEl.textContent = String(sponsors.filter((s) => s.category === "VIP").length);
-
-  const filtered = sponsors.filter((sp) => {
-    const matchesCat = activeCategory === "ALL" || sp.category === activeCategory;
-    const matchesQuery =
-      !q ||
-      sp.name.toLowerCase().includes(q) ||
-      sp.desc.toLowerCase().includes(q) ||
-      sp.category.toLowerCase().includes(q) ||
-      (sp.badge || "").toLowerCase().includes(q);
-    return matchesCat && matchesQuery;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
 
-  if (!filtered.length) {
-    grid.innerHTML = `<div class="empty">هیچ سپۆنسەرێک نەدۆزرایەوە لەم پۆلەدا.</div>`;
-    return;
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-ph");
+    if (I18N[lang][key]) el.setAttribute("placeholder", I18N[lang][key]);
+  });
+
+  const select = document.getElementById("lang-select");
+  if (select) select.value = lang;
+}
+
+function applyTheme(theme) {
+  localStorage.setItem(THEME_KEY, theme);
+  document.body.classList.toggle("light-theme", theme === "light");
+  document.getElementById("theme-dark")?.classList.toggle("active", theme !== "light");
+  document.getElementById("theme-light")?.classList.toggle("active", theme === "light");
+}
+
+function loadDB() {
+  const saved = localStorage.getItem(DB_KEY);
+  if (saved) return JSON.parse(saved);
+  return { users: [], sponsored: [], bazar: [], notifications: [] };
+}
+
+function saveDB(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+function showToast(message) {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function notifyAllUsers(title, body) {
+  const db = loadDB();
+  db.notifications.unshift({
+    id: Date.now(),
+    title,
+    body,
+    date: new Date().toLocaleString()
+  });
+  saveDB(db);
+  updateNotifBadge();
+  showToast(`🔔 ${title}: ${body}`);
+}
+
+function updateNotifBadge() {
+  const db = loadDB();
+  const badge = document.getElementById("notif-badge");
+  if (!badge) return;
+  if (db.notifications.length > 0) {
+    badge.textContent = db.notifications.length;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
   }
-
-  grid.innerHTML = filtered
-    .map((sp) => {
-      const initial = escapeHTML(sp.name.trim().charAt(0).toUpperCase() || "V");
-      const logoHtml = sp.logo
-        ? `<img src="${escapeHTML(sp.logo)}" alt="${escapeHTML(sp.name)}" />`
-        : initial;
-      const isVip = sp.category === "VIP";
-
-      return `
-        <article class="card ${isVip ? "featured" : ""}">
-          <div class="card-top">
-            <div class="logo-box">${logoHtml}</div>
-            <div class="card-meta">
-              <h3>${escapeHTML(sp.name)}</h3>
-              <div class="badges">
-                <span class="badge ${isVip ? "vip" : ""}">${escapeHTML(sp.category)}</span>
-                ${sp.badge ? `<span class="badge">${escapeHTML(sp.badge)}</span>` : ""}
-              </div>
-            </div>
-          </div>
-          <p class="card-desc">${escapeHTML(sp.desc)}</p>
-          <div class="card-foot">
-            <a class="btn btn-sm btn-primary" href="${escapeHTML(safeUrl(sp.url))}" target="_blank" rel="noopener noreferrer">
-              سەردانیکردن ↗
-            </a>
-            <div class="admin-card-controls">
-              <button class="btn btn-sm" type="button" onclick="editSponsor('${escapeHTML(sp.id)}')">دەستکاری</button>
-              <button class="btn btn-sm btn-danger" type="button" onclick="deleteSponsor('${escapeHTML(sp.id)}')">سڕینەوە</button>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
 }
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(sponsors, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "vortexstore-sponsors.json";
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("فایلی JSON دابەزێندرا.");
-}
-
-function importJSON(event) {
-  const file = event.target?.files?.[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result || "[]"));
-      if (!Array.isArray(parsed)) throw new Error("Invalid format");
-      sponsors = parsed;
-      saveSponsors();
-      renderSponsors();
-      showToast("سپۆنسەرەکان بە سەرکەوتوویی هاوردە کران!");
-    } catch {
-      showToast("فایلی JSON هەڵەیە!");
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = "";
-}
-
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
-}
-
-// داخستنی مۆداڵ بە کلیک لە دەرەوە یان Escape
-document.getElementById("adminModal")?.addEventListener("click", (e) => {
-  if (e.target.id === "adminModal") closeAdminModal();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeAdminModal();
-});
-
-syncAdminUI();
-renderSponsors();
