@@ -1,0 +1,14 @@
+{
+  "users": [],
+  "sponsored": [],
+  "bazar": [],
+  "notifications": [],
+  "settings": {
+    "theme": "dark",
+    "lang": "ku_so"
+  },
+  "admin": {
+    "username": "AdminDiary",
+    "passwordHash": "HIDDEN_SECURE"
+  }
+}
